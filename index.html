@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصتي | تنظيم الفولدرات ومقاطع الفيديو وملفات PDF</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card-hover:hover { transform: translateY(-2px); }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <!-- Logo & Brand Name (Horizontal Single Line) -->
+            <button type="button" onclick="handleBrandTap()" class="flex items-center gap-2 cursor-pointer select-none whitespace-nowrap shrink-0 focus:outline-none">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-layer-group text-base sm:text-lg"></i>
+                </div>
+                <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 leading-none">
+                    منصتي
+                </span>
+            </button>
+
+            <!-- Search Bar (Desktop) -->
+            <div class="hidden md:flex flex-1 max-w-md relative mx-4">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+                <input id="searchInputDesktop" type="text" placeholder="ابحث عن فولدر، مقطع فيديو، أو ملف PDF..."
+                    oninput="handleSearch(this.value)"
+                    class="w-full pl-4 pr-10 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none text-sm transition">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="toggleTheme()" title="تبديل المظهر"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-amber-400 transition shrink-0">
+                    <i id="themeIcon" class="fa-solid fa-moon text-sm sm:text-base"></i>
+                </button>
+                <div id="adminHeaderControls" class="hidden flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" onclick="openFolderModal()" title="إنشاء فولدر أو قسم جديد"
+                        class="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap shrink-0">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span class="hidden sm:inline" id="btnAddFolderText">فولدر جديد</span>
+                    </button>
+                    <button type="button" onclick="openVideoModal()" title="إضافة فيديو جديد"
+                        class="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap shrink-0">
+                        <i class="fa-solid fa-video"></i>
+                        <span class="hidden sm:inline">إضافة فيديو</span>
+                    </button>
+                    <button type="button" onclick="openPdfModal()" title="إضافة ملف PDF جديد"
+                        class="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap shrink-0">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span class="hidden sm:inline">ملف PDF</span>
+                    </button>
+                    <button type="button" onclick="openChangePinModal()" title="تغيير رمز PIN"
+                        class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 hover:bg-amber-200 dark:hover:bg-amber-900/60 flex items-center justify-center text-amber-700 dark:text-amber-300 transition shrink-0">
+                        <i class="fa-solid fa-key text-sm"></i>
+                    </button>
+                    <button type="button" onclick="logoutAdmin()" title="خروج من وضع الإدارة"
+                        class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-950/50 text-slate-700 dark:text-slate-200 hover:text-red-600 text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap shrink-0">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden md:inline">خروج</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden px-3 pb-3">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+                <input id="searchInputMobile" type="text" placeholder="ابحث عن فولدر، مقطع، أو ملف PDF..."
+                    oninput="handleSearch(this.value)"
+                    class="w-full pl-4 pr-10 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 focus:outline-none text-sm">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
+
+        <!-- Breadcrumbs & Stats Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <nav id="breadcrumbs" class="flex items-center flex-wrap gap-2 text-sm font-semibold"></nav>
+            <div id="statsBar" class="flex items-center flex-wrap gap-3 sm:gap-4 text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0"></div>
+        </div>
+
+        <!-- Search Active Notice -->
+        <div id="searchNotice" class="hidden mb-5 flex items-center justify-between gap-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 px-4 py-3 rounded-xl text-sm text-blue-700 dark:text-blue-300">
+            <span id="searchNoticeText" class="truncate"></span>
+            <button type="button" onclick="clearSearch()" class="font-bold underline hover:text-blue-900 dark:hover:text-blue-100 shrink-0">مسح البحث</button>
+        </div>
+
+        <!-- Content Filter Tabs -->
+        <div class="mb-6 flex items-center gap-2 overflow-x-auto pb-1">
+            <button type="button" id="tabFilterAll" onclick="setContentFilter('all')"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">
+                <i class="fa-solid fa-border-all"></i> الكل
+            </button>
+            <button type="button" id="tabFilterVideos" onclick="setContentFilter('videos')"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-emerald-500">
+                <i class="fa-solid fa-clapperboard text-emerald-500"></i> مقاطع الفيديو
+            </button>
+            <button type="button" id="tabFilterPdfs" onclick="setContentFilter('pdfs')"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-rose-500">
+                <i class="fa-solid fa-file-pdf text-rose-500"></i> ملفات PDF
+            </button>
+        </div>
+
+        <!-- Folders / Subfolders Section -->
+        <section id="foldersSection" class="mb-8 hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="foldersSectionTitle" class="text-base sm:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
+                    <i class="fa-solid fa-folder-open text-blue-600"></i>
+                    <span>الفولدرات الرئيسية</span>
+                </h2>
+            </div>
+            <div id="foldersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4"></div>
+        </section>
+
+        <!-- Videos Section -->
+        <section id="videosSection" class="mb-8 hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base sm:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
+                    <i class="fa-solid fa-clapperboard text-emerald-600"></i>
+                    <span>مقاطع الفيديو المنشورة</span>
+                </h2>
+            </div>
+            <div id="videosGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6"></div>
+        </section>
+
+        <!-- PDFs Section -->
+        <section id="pdfsSection" class="hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base sm:text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
+                    <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                    <span>ملفات PDF المنشورة</span>
+                </h2>
+            </div>
+            <div id="pdfsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6"></div>
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-14 sm:py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 px-4">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl">
+                <i class="fa-regular fa-folder-open"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">لا يوجد محتوى هنا حالياً</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">لم يتم نشر أي فولدرات أو مقاطع فيديو أو ملفات PDF في هذا القسم بعد.</p>
+            <div id="emptyStateAdminActions" class="hidden flex items-center justify-center gap-3 flex-wrap">
+                <button type="button" onclick="openFolderModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-folder-plus"></i> إنشاء فولدر / قسم
+                </button>
+                <button type="button" onclick="openVideoModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> إضافة مقطع فيديو
+                </button>
+                <button type="button" onclick="openPdfModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i> إضافة ملف PDF
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-5 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4">
+        <p>جميع الحقوق محفوظة &copy; <span class="font-bold text-slate-700 dark:text-slate-200">منصتي</span> — يتم حفظ البيانات والمقاطع والملفات المحلية تلقائياً داخل متصفحك.</p>
+    </footer>
+
+    <!-- Modal: Create / Edit Folder -->
+    <div id="folderModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeModal('folderModal')">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+                <h3 id="folderModalTitle" class="font-bold text-lg">إنشاء فولدر جديد</h3>
+                <button type="button" onclick="closeModal('folderModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="folderForm" onsubmit="saveFolder(event)" class="p-5 space-y-4">
+                <input type="hidden" id="editFolderId">
+                <div>
+                    <label for="folderNameInput" class="block text-sm font-semibold mb-1.5">اسم الفولدر / القسم</label>
+                    <input id="folderNameInput" type="text" required placeholder="مثال: دورات البرمجة، شروحات المونتاج..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">اللون المميز</label>
+                    <div id="colorPicker" class="flex items-center gap-2.5 flex-wrap"></div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">الأيقونة</label>
+                    <div id="iconPicker" class="grid grid-cols-6 gap-2"></div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeModal('folderModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Create / Edit Video -->
+    <div id="videoModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeModal('videoModal')">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
+                <h3 id="videoModalTitle" class="font-bold text-lg">إضافة مقطع فيديو جديد</h3>
+                <button type="button" onclick="closeModal('videoModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="videoForm" onsubmit="saveVideo(event)" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="editVideoId">
+                <div>
+                    <label for="videoTitleInput" class="block text-sm font-semibold mb-1.5">عنوان المقطع</label>
+                    <input id="videoTitleInput" type="text" required placeholder="أدخل عنواناً واضحاً للمقطع..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label for="videoDescInput" class="block text-sm font-semibold mb-1.5">وصف قصير (اختياري)</label>
+                    <textarea id="videoDescInput" rows="2" placeholder="نبذة مختصرة عن محتوى الفيديو..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:outline-none text-sm resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">مصدر الفيديو</label>
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <button type="button" id="tabUrl" onclick="setVideoSourceType('url')"
+                            class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-link"></i> رابط (YouTube / MP4)
+                        </button>
+                        <button type="button" id="tabLocal" onclick="setVideoSourceType('local')"
+                            class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-upload"></i> رفع من الجهاز
+                        </button>
+                    </div>
+                    <div id="urlInputWrap">
+                        <input id="videoUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=... أو رابط .mp4"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:outline-none text-sm" dir="ltr">
+                    </div>
+                    <div id="localInputWrap" class="hidden">
+                        <input id="videoFileInput" type="file" accept="video/*"
+                            class="w-full text-xs sm:text-sm file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-semibold hover:file:bg-blue-700 cursor-pointer bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-1.5">
+                        <p class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1.5 leading-relaxed flex items-start gap-1.5">
+                            <i class="fa-solid fa-shield-halved mt-0.5"></i>
+                            <span>يتم حفظ الفيديو محلياً في IndexedDB مع التقاط صورة مصغرة حقيقية (Paused Frame) تلقائياً لمنع الشاشة السوداء على الهواتف.</span>
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <label for="videoFolderSelect" class="block text-sm font-semibold mb-1.5">الفولدر / القسم التابع له</label>
+                    <select id="videoFolderSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:outline-none text-sm"></select>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeModal('videoModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" id="saveVideoBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2">
+                        <span>حفظ المقطع</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Cinema Video Player -->
+    <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closePlayer()">
+        <div class="bg-slate-900 text-white rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl border border-slate-700">
+            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-800 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <h3 id="playerTitle" class="font-bold text-base sm:text-lg truncate"></h3>
+                    <span id="playerViews" class="shrink-0 text-xs font-bold bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg flex items-center gap-1.5 border border-slate-700">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>0 مشاهدة</span>
+                    </span>
+                </div>
+                <button type="button" onclick="closePlayer()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 shrink-0 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="playerContainer" class="aspect-video bg-black w-full flex items-center justify-center"></div>
+            <div class="p-4 text-sm text-slate-300 bg-slate-900 max-h-32 overflow-y-auto">
+                <p id="playerDesc" class="leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Create / Edit PDF -->
+    <div id="pdfModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeModal('pdfModal')">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
+                <h3 id="pdfModalTitle" class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                    <span>إضافة ملف PDF جديد</span>
+                </h3>
+                <button type="button" onclick="closeModal('pdfModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="pdfForm" onsubmit="savePdf(event)" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="editPdfId">
+                <div>
+                    <label for="pdfTitleInput" class="block text-sm font-semibold mb-1.5">عنوان الملف</label>
+                    <input id="pdfTitleInput" type="text" required placeholder="مثال: ملزمة الفصل الأول، كتاب البرمجة..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-rose-500 focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label for="pdfDescInput" class="block text-sm font-semibold mb-1.5">وصف قصير (اختياري)</label>
+                    <textarea id="pdfDescInput" rows="2" placeholder="نبذة مختصرة عن محتوى ملف الـ PDF..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-rose-500 focus:outline-none text-sm resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">مصدر ملف PDF</label>
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <button type="button" id="pdfTabLocal" onclick="setPdfSourceType('local')"
+                            class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-upload"></i> رفع من الجهاز
+                        </button>
+                        <button type="button" id="pdfTabUrl" onclick="setPdfSourceType('url')"
+                            class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-link"></i> رابط خارجي مباشر
+                        </button>
+                    </div>
+                    <div id="pdfLocalWrap">
+                        <input id="pdfFileInput" type="file" accept="application/pdf,.pdf"
+                            class="w-full text-xs sm:text-sm file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-rose-600 file:text-white file:font-semibold hover:file:bg-rose-700 cursor-pointer bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-1.5">
+                        <p class="text-[11px] text-rose-600 dark:text-rose-400 mt-1.5 leading-relaxed flex items-start gap-1.5">
+                            <i class="fa-solid fa-database mt-0.5"></i>
+                            <span>يتم حفظ ملف PDF محلياً في قاعدة بيانات المتصفح (IndexedDB) ليبقى جاهزاً للعرض والتحميل.</span>
+                        </p>
+                    </div>
+                    <div id="pdfUrlWrap" class="hidden">
+                        <input id="pdfUrlInput" type="url" placeholder="https://example.com/file.pdf"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-rose-500 focus:outline-none text-sm" dir="ltr">
+                    </div>
+                </div>
+                <div>
+                    <label for="pdfFolderSelect" class="block text-sm font-semibold mb-1.5">الفولدر / القسم التابع له</label>
+                    <select id="pdfFolderSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-rose-500 focus:outline-none text-sm"></select>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeModal('pdfModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" id="savePdfBtn" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold flex items-center gap-2">
+                        <span>حفظ الملف</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: PDF Preview Viewer -->
+    <div id="pdfViewerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" onclick="if(event.target === this) closePdfViewer()">
+        <div class="bg-slate-900 text-white rounded-2xl w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-700">
+            <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-800 gap-3 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <i class="fa-solid fa-file-pdf text-rose-500 text-lg shrink-0"></i>
+                    <h3 id="pdfViewerTitle" class="font-bold text-sm sm:text-base truncate"></h3>
+                    <span id="pdfViewerViews" class="hidden sm:inline-flex shrink-0 text-xs font-bold bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg items-center gap-1.5 border border-slate-700">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>0 مشاهدة</span>
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="pdfViewerNewTab" href="#" target="_blank" rel="noopener noreferrer"
+                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span class="hidden sm:inline">فتح في تبويب جديد</span>
+                    </a>
+                    <a id="pdfViewerDownload" href="#" download
+                        class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">تحميل</span>
+                    </a>
+                    <button type="button" onclick="closePdfViewer()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="pdfViewerContainer" class="flex-1 bg-slate-950 w-full relative overflow-hidden"></div>
+            <div class="px-4 py-2.5 text-[11px] text-slate-400 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                <span class="truncate" id="pdfViewerDesc"></span>
+                <span class="shrink-0 hidden sm:inline">إذا لم تظهر المعاينة على الجوال، استخدم زر "فتح في تبويب جديد".</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Confirm Delete -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeModal('confirmModal')">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-800 p-6 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto mb-4 text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="font-bold text-lg mb-2">تأكيد الحذف</h3>
+            <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400 mb-6"></p>
+            <div class="flex items-center justify-center gap-3">
+                <button type="button" onclick="closeModal('confirmModal')" class="px-5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">إلغاء</button>
+                <button type="button" id="confirmDeleteBtn" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">نعم، احذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Secret Admin PIN Login -->
+    <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeModal('adminPinModal')">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-xs shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="font-bold text-lg text-center mb-1">دخول المالك</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 text-center mb-4">أدخل رمز PIN لتفعيل وضع الإدارة</p>
+            <form onsubmit="submitAdminPin(event)" class="space-y-3">
+                <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="••••"
+                    class="w-full text-center tracking-[0.5em] text-lg font-bold px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:outline-none">
+                <p id="adminPinError" class="hidden text-xs text-red-600 dark:text-red-400 text-center font-semibold">رمز PIN غير صحيح</p>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('adminPinModal')" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">دخول</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Change Admin PIN -->
+    <div id="changePinModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeModal('changePinModal')">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-xs shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+            <h3 class="font-bold text-lg text-center mb-1">تغيير رمز PIN</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 text-center mb-4">أدخل رمزاً جديداً (4 أرقام أو أكثر)</p>
+            <form onsubmit="submitChangePin(event)" class="space-y-3">
+                <input id="newPinInput" type="password" inputmode="numeric" required placeholder="الرمز الجديد"
+                    class="w-full text-center tracking-widest text-base font-bold px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:outline-none">
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('changePinModal')" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">حفظ الرمز</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-3 rounded-xl shadow-xl text-sm font-semibold flex items-center gap-2 whitespace-nowrap max-w-[92vw] truncate">
+        <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600 shrink-0"></i>
+        <span id="toastText" class="truncate"></span>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ============================
+               Constants & App State
+            ============================ */
+            const STORAGE_KEY = 'myplatform_data_v1';
+            const THEME_KEY = 'myplatform_theme_v1';
+            const PIN_KEY = 'myplatform_pin';
+            const DEFAULT_PIN = '1234';
+            const IDB_NAME = 'MyPlatformDB';
+            const IDB_VIDEO_STORE = 'videos';
+            const IDB_PDF_STORE = 'pdfs';
+
+            const COLORS = [
+                { name: 'أزرق', value: '#2563eb' },
+                { name: 'بنفسجي', value: '#7c3aed' },
+                { name: 'أخضر', value: '#059669' },
+                { name: 'عنبر', value: '#d97706' },
+                { name: 'وردي', value: '#e11d48' },
+                { name: 'سماوي', value: '#0284c7' },
+                { name: 'رمادي', value: '#475569' }
+            ];
+
+            const ICONS = [
+                'fa-folder', 'fa-code', 'fa-video', 'fa-book-open', 'fa-graduation-cap', 'fa-laptop-code',
+                'fa-film', 'fa-music', 'fa-camera', 'fa-briefcase', 'fa-lightbulb', 'fa-star'
+            ];
+
+            let state = { folders: [], videos: [], pdfs: [] };
+            let currentFolderId = null;
+            let contentFilter = 'all';
+            let searchQuery = '';
+            let selectedColor = COLORS[0].value;
+            let selectedIcon = ICONS[0];
+            let videoSourceType = 'url';
+            let pdfSourceType = 'local';
+            let localBlobUrls = {};
+            let localPdfUrls = {};
+            let idbInstance = null;
+            let toastTimer = null;
+
+            // STRICTLY Visitor Mode on every page load
+            let isOwner = false;
+            let brandTapCount = 0;
+            let brandTapTimer = null;
+
+            /* ============================
+               Helpers & Utilities
+            ============================ */
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function formatDate(ts) {
+                try {
+                    return new Intl.DateTimeFormat('ar-IQ', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    }).format(new Date(ts || Date.now()));
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            function formatViews(count) {
+                const n = Number(count) || 0;
+                if (n === 0) return '0 مشاهدة';
+                if (n === 1) return 'مشاهدة واحدة';
+                if (n === 2) return 'مشاهدتان';
+                if (n >= 3 && n <= 10) return n + ' مشاهدات';
+                return n + ' مشاهدة';
+            }
+
+            function formatFileSize(bytes) {
+                const b = Number(bytes) || 0;
+                if (b <= 0) return '';
+                if (b < 1024) return b + ' B';
+                if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+                return (b / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                const txt = document.getElementById('toastText');
+                if (!el || !txt) return;
+                txt.textContent = msg;
+                el.classList.remove('hidden');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.add('hidden');
+                }, 2600);
+            }
+
+            function getYouTubeId(url) {
+                if (!url) return null;
+                const match = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+                return match ? match[1] : null;
+            }
+
+            function appendMediaFragment(url) {
+                if (!url) return '';
+                if (url.indexOf('#') !== -1) return url;
+                return url + '#t=0.5';
+            }
+
+            /* ============================
+               Theme Management
+            ============================ */
+            function initTheme() {
+                let saved = 'light';
+                try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+                const isDark = saved === 'dark';
+                document.documentElement.classList.toggle('dark', isDark);
+                const icon = document.getElementById('themeIcon');
+                if (icon) icon.className = isDark ? 'fa-solid fa-sun text-sm sm:text-base' : 'fa-solid fa-moon text-sm sm:text-base';
+            }
+
+            window.toggleTheme = function () {
+                const isDark = document.documentElement.classList.toggle('dark');
+                try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+                const icon = document.getElementById('themeIcon');
+                if (icon) icon.className = isDark ? 'fa-solid fa-sun text-sm sm:text-base' : 'fa-solid fa-moon text-sm sm:text-base';
+            };
+
+            /* ============================
+               LocalStorage Persistence
+            ============================ */
+            function loadData() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.folders)) {
+                            state = {
+                                folders: parsed.folders,
+                                videos: Array.isArray(parsed.videos) ? parsed.videos : [],
+                                pdfs: Array.isArray(parsed.pdfs) ? parsed.pdfs : []
+                            };
+                            return;
+                        }
+                    }
+                } catch (e) {}
+                state = { folders: [], videos: [], pdfs: [] };
+            }
+
+            function saveData() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    showToast('تعذّر حفظ البيانات في المتصفح');
+                }
+            }
+
+            /* ============================
+               IndexedDB (MyPlatformDB v2)
+            ============================ */
+            function openIdb() {
+                return new Promise(function (resolve, reject) {
+                    if (idbInstance) { resolve(idbInstance); return; }
+                    if (!window.indexedDB) { reject(new Error('IndexedDB غير مدعوم')); return; }
+                    try {
+                        const req = indexedDB.open(IDB_NAME, 2);
+                        req.onupgradeneeded = function (e) {
+                            const db = e.target.result;
+                            if (!db.objectStoreNames.contains(IDB_VIDEO_STORE)) {
+                                db.createObjectStore(IDB_VIDEO_STORE);
+                            }
+                            if (!db.objectStoreNames.contains(IDB_PDF_STORE)) {
+                                db.createObjectStore(IDB_PDF_STORE);
+                            }
+                        };
+                        req.onsuccess = function (e) {
+                            idbInstance = e.target.result;
+                            resolve(idbInstance);
+                        };
+                        req.onerror = function () { reject(req.error); };
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+            }
+
+            async function idbPut(storeName, id, blob) {
+                try {
+                    const db = await openIdb();
+                    return new Promise(function (resolve, reject) {
+                        const tx = db.transaction(storeName, 'readwrite');
+                        tx.objectStore(storeName).put(blob, id);
+                        tx.oncomplete = function () { resolve(true); };
+                        tx.onerror = function () { reject(tx.error); };
+                    });
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            async function idbGet(storeName, id) {
+                try {
+                    const db = await openIdb();
+                    return new Promise(function (resolve, reject) {
+                        const tx = db.transaction(storeName, 'readonly');
+                        const req = tx.objectStore(storeName).get(id);
+                        req.onsuccess = function () { resolve(req.result || null); };
+                        req.onerror = function () { reject(req.error); };
+                    });
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            async function idbDelete(storeName, id) {
+                try {
+                    const db = await openIdb();
+                    return new Promise(function (resolve) {
+                        const tx = db.transaction(storeName, 'readwrite');
+                        tx.objectStore(storeName).delete(id);
+                        tx.oncomplete = function () { resolve(true); };
+                        tx.onerror = function () { resolve(false); };
+                    });
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            async function hydrateLocalAssets() {
+                let changed = false;
+                for (let i = 0; i < state.videos.length; i++) {
+                    const v = state.videos[i];
+                    if (v.sourceType === 'local' && !localBlobUrls[v.id]) {
+                        const blob = await idbGet(IDB_VIDEO_STORE, v.id);
+                        if (blob) {
+                            localBlobUrls[v.id] = URL.createObjectURL(blob);
+                            changed = true;
+                        }
+                    }
+                }
+                for (let j = 0; j < state.pdfs.length; j++) {
+                    const p = state.pdfs[j];
+                    if (p.sourceType === 'local' && !localPdfUrls[p.id]) {
+                        const blob = await idbGet(IDB_PDF_STORE, p.id);
+                        if (blob) {
+                            localPdfUrls[p.id] = URL.createObjectURL(blob);
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) render();
+            }
+
+            function captureVideoThumbnail(videoUrl) {
+                return new Promise(function (resolve) {
+                    const video = document.createElement('video');
+                    video.muted = true;
+                    video.playsInline = true;
+                    video.preload = 'metadata';
+                    video.src = videoUrl;
+                    const finish = function (dataUrl) {
+                        try {
+                            video.removeAttribute('src');
+                            video.load();
+                        } catch (e) {}
+                        resolve(dataUrl || '');
+                    };
+                    const timer = setTimeout(function () { finish(''); }, 4000);
+                    video.onloadedmetadata = function () {
+                        try {
+                            video.currentTime = Math.min(0.5, (video.duration || 1) / 2);
+                        } catch (e) {
+                            clearTimeout(timer);
+                            finish('');
+                        }
+                    };
+                    video.onseeked = function () {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = video.videoWidth || 640;
+                            canvas.height = video.videoHeight || 360;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            clearTimeout(timer);
+                            finish(canvas.toDataURL('image/jpeg', 0.7));
+                        } catch (e) {
+                            clearTimeout(timer);
+                            finish('');
+                        }
+                    };
+                    video.onerror = function () {
+                        clearTimeout(timer);
+                        finish('');
+                    };
+                });
+            }
+
+            /* ============================
+               Navigation, Search & Modals
+            ============================ */
+            function getBreadcrumbPath(folderId) {
+                const path = [];
+                let curId = folderId;
+                let guard = 0;
+                while (curId && guard < 30) {
+                    const found = state.folders.find(function (f) { return f.id === curId; });
+                    if (!found) break;
+                    path.unshift(found);
+                    curId = found.parentId;
+                    guard += 1;
+                }
+                return path;
+            }
+
+            function getFolderCounts(folderId) {
+                const subCount = state.folders.filter(function (f) { return f.parentId === folderId; }).length;
+                const vidCount = state.videos.filter(function (v) { return v.folderId === folderId; }).length;
+                const pdfCount = state.pdfs.filter(function (p) { return p.folderId === folderId; }).length;
+                return { subCount: subCount, vidCount: vidCount, pdfCount: pdfCount };
+            }
+
+            window.setContentFilter = function (filter) {
+                contentFilter = (filter === 'videos' || filter === 'pdfs') ? filter : 'all';
+                render();
+            };
+
+            window.navigateTo = function (folderId) {
+                currentFolderId = folderId || null;
+                searchQuery = '';
+                const d = document.getElementById('searchInputDesktop');
+                const m = document.getElementById('searchInputMobile');
+                if (d) d.value = '';
+                if (m) m.value = '';
+                render();
+            };
+
+            window.handleSearch = function (val) {
+                searchQuery = String(val || '').trim().toLowerCase();
+                const d = document.getElementById('searchInputDesktop');
+                const m = document.getElementById('searchInputMobile');
+                if (d && d.value !== val) d.value = val;
+                if (m && m.value !== val) m.value = val;
+                render();
+            };
+
+            window.clearSearch = function () {
+                window.handleSearch('');
+            };
+
+            window.closeModal = function (id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            };
+
+            function populateFolderSelectInto(selectId, selectedId) {
+                const sel = document.getElementById(selectId);
+                if (!sel) return;
+                let html = '<option value="">الرئيسية (بدون فولدر)</option>';
+                state.folders.forEach(function (f) {
+                    const pathNames = getBreadcrumbPath(f.id).map(function (x) { return x.name; }).join(' / ');
+                    const selected = f.id === selectedId ? ' selected' : '';
+                    html += '<option value="' + f.id + '"' + selected + '>' + escapeHtml(pathNames) + '</option>';
+                });
+                sel.innerHTML = html;
+            }
+
+            /* ============================
+               Secret Owner PIN Auth
+            ============================ */
+            function getStoredPin() {
+                try {
+                    return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+                } catch (e) {
+                    return DEFAULT_PIN;
+                }
+            }
+
+            window.handleBrandTap = function () {
+                brandTapCount += 1;
+                if (brandTapTimer) clearTimeout(brandTapTimer);
+                brandTapTimer = setTimeout(function () {
+                    brandTapCount = 0;
+                }, 2000);
+
+                if (brandTapCount >= 4) {
+                    brandTapCount = 0;
+                    if (isOwner) {
+                        window.navigateTo(null);
+                        return;
+                    }
+                    const errEl = document.getElementById('adminPinError');
+                    const inputEl = document.getElementById('adminPinInput');
+                    if (errEl) errEl.classList.add('hidden');
+                    if (inputEl) inputEl.value = '';
+                    document.getElementById('adminPinModal').classList.remove('hidden');
+                    setTimeout(function () { if (inputEl) inputEl.focus(); }, 60);
+                    return;
+                }
+                window.navigateTo(null);
+            };
+
+            window.submitAdminPin = function (e) {
+                e.preventDefault();
+                const val = (document.getElementById('adminPinInput').value || '').trim();
+                const errEl = document.getElementById('adminPinError');
+                if (val === getStoredPin()) {
+                    isOwner = true;
+                    if (errEl) errEl.classList.add('hidden');
+                    window.closeModal('adminPinModal');
+                    showToast('تم تفعيل وضع المالك');
+                    render();
+                } else {
+                    if (errEl) errEl.classList.remove('hidden');
+                }
+            };
+
+            window.logoutAdmin = function () {
+                isOwner = false;
+                showToast('تم الخروج إلى وضع الزائر');
+                render();
+            };
+
+            window.openChangePinModal = function () {
+                if (!isOwner) return;
+                const input = document.getElementById('newPinInput');
+                if (input) input.value = '';
+                document.getElementById('changePinModal').classList.remove('hidden');
+                setTimeout(function () { if (input) input.focus(); }, 60);
+            };
+
+            window.submitChangePin = function (e) {
+                e.preventDefault();
+                if (!isOwner) return;
+                const newPin = (document.getElementById('newPinInput').value || '').trim();
+                if (newPin.length < 4) {
+                    showToast('يجب أن يكون الرمز 4 أرقام أو أكثر');
+                    return;
+                }
+                try {
+                    localStorage.setItem(PIN_KEY, newPin);
+                    window.closeModal('changePinModal');
+                    showToast('تم تغيير رمز PIN بنجاح');
+                } catch (err) {
+                    showToast('تعذّر حفظ الرمز');
+                }
+            };
+
+            /* ============================
+               Folder CRUD
+            ============================ */
+            function renderColorPicker() {
+                const wrap = document.getElementById('colorPicker');
+                if (!wrap) return;
+                wrap.innerHTML = COLORS.map(function (c) {
+                    const active = c.value === selectedColor ? 'ring-2 ring-offset-2 ring-slate-400 scale-110' : '';
+                    return '<button type="button" onclick="selectFolderColor(\'' + c.value + '\')" title="' + c.name + '" class="w-8 h-8 rounded-full transition ' + active + '" style="background-color:' + c.value + '"></button>';
+                }).join('');
+            }
+
+            function renderIconPicker() {
+                const wrap = document.getElementById('iconPicker');
+                if (!wrap) return;
+                wrap.innerHTML = ICONS.map(function (ic) {
+                    const active = ic === selectedIcon
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+                    return '<button type="button" onclick="selectFolderIcon(\'' + ic + '\')" class="h-10 rounded-xl border flex items-center justify-center transition ' + active + '"><i class="fa-solid ' + ic + '"></i></button>';
+                }).join('');
+            }
+
+            window.selectFolderColor = function (c) { selectedColor = c; renderColorPicker(); };
+            window.selectFolderIcon = function (ic) { selectedIcon = ic; renderIconPicker(); };
+
+            window.openFolderModal = function (editId) {
+                if (!isOwner) return;
+                document.getElementById('editFolderId').value = editId || '';
+                if (editId) {
+                    const f = state.folders.find(function (x) { return x.id === editId; });
+                    if (!f) return;
+                    document.getElementById('folderModalTitle').textContent = 'تعديل الفولدر / القسم';
+                    document.getElementById('folderNameInput').value = f.name;
+                    selectedColor = f.color || COLORS[0].value;
+                    selectedIcon = f.icon || ICONS[0];
+                } else {
+                    document.getElementById('folderModalTitle').textContent = currentFolderId ? 'إنشاء قسم فرعي جديد' : 'إنشاء فولدر جديد';
+                    document.getElementById('folderNameInput').value = '';
+                    selectedColor = COLORS[0].value;
+                    selectedIcon = ICONS[0];
+                }
+                renderColorPicker();
+                renderIconPicker();
+                document.getElementById('folderModal').classList.remove('hidden');
+                setTimeout(function () { document.getElementById('folderNameInput').focus(); }, 60);
+            };
+
+            window.saveFolder = function (e) {
+                e.preventDefault();
+                if (!isOwner) return;
+                const editId = document.getElementById('editFolderId').value;
+                const name = document.getElementById('folderNameInput').value.trim();
+                if (!name) return;
+                if (editId) {
+                    const f = state.folders.find(function (x) { return x.id === editId; });
+                    if (f) {
+                        f.name = name;
+                        f.color = selectedColor;
+                        f.icon = selectedIcon;
+                    }
+                    showToast('تم تحديث الفولدر بنجاح');
+                } else {
+                    state.folders.push({
+                        id: 'f_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                        name: name,
+                        color: selectedColor,
+                        icon: selectedIcon,
+                        parentId: currentFolderId || null,
+                        createdAt: Date.now()
+                    });
+                    showToast('تم إنشاء الفولدر بنجاح');
+                }
+                saveData();
+                window.closeModal('folderModal');
+                render();
+            };
+
+            function collectSubfolderIds(folderId) {
+                let ids = [folderId];
+                const children = state.folders.filter(function (f) { return f.parentId === folderId; });
+                children.forEach(function (c) {
+                    ids = ids.concat(collectSubfolderIds(c.id));
+                });
+                return ids;
+            }
+
+            window.confirmDeleteFolder = function (id) {
+                if (!isOwner) return;
+                const f = state.folders.find(function (x) { return x.id === id; });
+                if (!f) return;
+                document.getElementById('confirmMessage').textContent = 'سيتم حذف "' + f.name + '" وجميع الأقسام والمقاطع وملفات PDF بداخله.';
+                document.getElementById('confirmDeleteBtn').onclick = function () {
+                    const toDelete = collectSubfolderIds(id);
+                    state.videos.filter(function (v) { return toDelete.indexOf(v.folderId) !== -1 && v.sourceType === 'local'; })
+                        .forEach(function (v) {
+                            idbDelete(IDB_VIDEO_STORE, v.id);
+                            if (localBlobUrls[v.id]) {
+                                try { URL.revokeObjectURL(localBlobUrls[v.id]); } catch (e) {}
+                                delete localBlobUrls[v.id];
+                            }
+                        });
+                    state.pdfs.filter(function (p) { return toDelete.indexOf(p.folderId) !== -1 && p.sourceType === 'local'; })
+                        .forEach(function (p) {
+                            idbDelete(IDB_PDF_STORE, p.id);
+                            if (localPdfUrls[p.id]) {
+                                try { URL.revokeObjectURL(localPdfUrls[p.id]); } catch (e) {}
+                                delete localPdfUrls[p.id];
+                            }
+                        });
+                    state.folders = state.folders.filter(function (x) { return toDelete.indexOf(x.id) === -1; });
+                    state.videos = state.videos.filter(function (v) { return toDelete.indexOf(v.folderId) === -1; });
+                    state.pdfs = state.pdfs.filter(function (p) { return toDelete.indexOf(p.folderId) === -1; });
+                    if (toDelete.indexOf(currentFolderId) !== -1) currentFolderId = null;
+                    saveData();
+                    window.closeModal('confirmModal');
+                    showToast('تم حذف الفولدر ومحتوياته');
+                    render();
+                };
+                document.getElementById('confirmModal').classList.remove('hidden');
+            };
+
+            /* ============================
+               Video CRUD, Playback & Views
+            ============================ */
+            window.setVideoSourceType = function (type) {
+                videoSourceType = type === 'local' ? 'local' : 'url';
+                const tabUrl = document.getElementById('tabUrl');
+                const tabLocal = document.getElementById('tabLocal');
+                const urlWrap = document.getElementById('urlInputWrap');
+                const localWrap = document.getElementById('localInputWrap');
+                const activeCls = 'bg-blue-600 text-white border-blue-600';
+                const idleCls = 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700';
+                if (videoSourceType === 'url') {
+                    tabUrl.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5 ' + activeCls;
+                    tabLocal.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5 ' + idleCls;
+                    urlWrap.classList.remove('hidden');
+                    localWrap.classList.add('hidden');
+                } else {
+                    tabLocal.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5 ' + activeCls;
+                    tabUrl.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5 ' + idleCls;
+                    localWrap.classList.remove('hidden');
+                    urlWrap.classList.add('hidden');
+                }
+            };
+
+            window.incrementVideoViews = function (id) {
+                const v = state.videos.find(function (x) { return x.id === id; });
+                if (!v) return;
+                v.views = (Number(v.views) || 0) + 1;
+                saveData();
+                const cardEl = document.getElementById('viewsCard_' + id);
+                if (cardEl) cardEl.textContent = formatViews(v.views);
+                const playerViews = document.getElementById('playerViews');
+                if (playerViews) playerViews.innerHTML = '<i class="fa-solid fa-eye"></i><span>' + formatViews(v.views) + '</span>';
+            };
+
+            window.playYouTubeInline = function (id) {
+                const v = state.videos.find(function (x) { return x.id === id; });
+                if (!v) return;
+                const ytId = getYouTubeId(v.url);
+                const wrap = document.getElementById('ytWrap_' + id);
+                if (!ytId || !wrap) return;
+                window.incrementVideoViews(id);
+                wrap.onclick = null;
+                wrap.innerHTML = '<iframe class="w-full h-full" src="https://www.youtube.com/embed/' + ytId + '?autoplay=1&rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+            };
+
+            window.playVideoCinema = function (id) {
+                const v = state.videos.find(function (x) { return x.id === id; });
+                if (!v) return;
+                window.incrementVideoViews(id);
+                document.getElementById('playerTitle').textContent = v.title;
+                document.getElementById('playerDesc').textContent = v.desc || 'لا يوجد وصف مضاف لهذا المقطع.';
+                document.getElementById('playerViews').innerHTML = '<i class="fa-solid fa-eye"></i><span>' + formatViews(v.views) + '</span>';
+                const container = document.getElementById('playerContainer');
+                const ytId = v.sourceType === 'url' ? getYouTubeId(v.url) : null;
+                if (ytId) {
+                    container.innerHTML = '<iframe class="w-full h-full" src="https://www.youtube.com/embed/' + ytId + '?autoplay=1&rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+                } else if (v.sourceType === 'local') {
+                    const src = localBlobUrls[v.id] || '';
+                    if (src) {
+                        container.innerHTML = '<video class="w-full h-full bg-black" controls autoplay playsinline src="' + escapeHtml(src) + '"></video>';
+                    } else {
+                        container.innerHTML = '<div class="text-slate-300 text-sm p-6 text-center">الملف المحلي غير متوفر حالياً.</div>';
+                    }
+                } else {
+                    container.innerHTML = '<video class="w-full h-full bg-black" controls autoplay playsinline src="' + escapeHtml(v.url) + '"></video>';
+                }
+                document.getElementById('playerModal').classList.remove('hidden');
+            };
+
+            window.closePlayer = function () {
+                const container = document.getElementById('playerContainer');
+                if (container) container.innerHTML = '';
+                window.closeModal('playerModal');
+            };
+
+            window.openVideoModal = function (editId) {
+                if (!isOwner) return;
+                document.getElementById('editVideoId').value = editId || '';
+                document.getElementById('videoFileInput').value = '';
+                if (editId) {
+                    const v = state.videos.find(function (x) { return x.id === editId; });
+                    if (!v) return;
+                    document.getElementById('videoModalTitle').textContent = 'تعديل / نقل المقطع';
+                    document.getElementById('videoTitleInput').value = v.title;
+                    document.getElementById('videoDescInput').value = v.desc || '';
+                    document.getElementById('videoUrlInput').value = v.sourceType === 'url' ? (v.url || '') : '';
+                    window.setVideoSourceType(v.sourceType);
+                    populateFolderSelectInto('videoFolderSelect', v.folderId || '');
+                } else {
+                    document.getElementById('videoModalTitle').textContent = 'إضافة مقطع فيديو جديد';
+                    document.getElementById('videoTitleInput').value = '';
+                    document.getElementById('videoDescInput').value = '';
+                    document.getElementById('videoUrlInput').value = '';
+                    window.setVideoSourceType('url');
+                    populateFolderSelectInto('videoFolderSelect', currentFolderId || '');
+                }
+                document.getElementById('videoModal').classList.remove('hidden');
+                setTimeout(function () { document.getElementById('videoTitleInput').focus(); }, 60);
+            };
+
+            window.saveVideo = async function (e) {
+                e.preventDefault();
+                if (!isOwner) return;
+                const btn = document.getElementById('saveVideoBtn');
+                const editId = document.getElementById('editVideoId').value;
+                const title = document.getElementById('videoTitleInput').value.trim();
+                const desc = document.getElementById('videoDescInput').value.trim();
+                const folderId = document.getElementById('videoFolderSelect').value || null;
+                if (!title) return;
+
+                if (btn) btn.disabled = true;
+                try {
+                    const targetId = editId || ('v_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+                    let finalUrl = '';
+                    let posterData = '';
+                    let hasNewFile = false;
+
+                    if (videoSourceType === 'url') {
+                        finalUrl = document.getElementById('videoUrlInput').value.trim();
+                        if (!finalUrl) {
+                            showToast('يرجى إدخال رابط الفيديو');
+                            if (btn) btn.disabled = false;
+                            return;
+                        }
+                    } else {
+                        const fileInput = document.getElementById('videoFileInput');
+                        if (fileInput.files && fileInput.files[0]) {
+                            const file = fileInput.files[0];
+                            hasNewFile = true;
+                            showToast('جاري حفظ الفيديو وتجهيز المعاينة...');
+                            const blobUrl = URL.createObjectURL(file);
+                            localBlobUrls[targetId] = blobUrl;
+                            await idbPut(IDB_VIDEO_STORE, targetId, file);
+                            posterData = await captureVideoThumbnail(blobUrl);
+                        } else if (editId && localBlobUrls[editId]) {
+                            finalUrl = localBlobUrls[editId];
+                        } else {
+                            showToast('يرجى اختيار ملف فيديو من جهازك');
+                            if (btn) btn.disabled = false;
+                            return;
+                        }
+                    }
+
+                    if (editId) {
+                        const v = state.videos.find(function (x) { return x.id === editId; });
+                        if (v) {
+                            v.title = title;
+                            v.desc = desc;
+                            v.folderId = folderId;
+                            v.sourceType = videoSourceType;
+                            if (videoSourceType === 'url') {
+                                v.url = finalUrl;
+                                v.poster = '';
+                            } else if (hasNewFile) {
+                                v.url = '';
+                                v.poster = posterData || '';
+                            }
+                        }
+                        showToast('تم تحديث المقطع بنجاح');
+                    } else {
+                        state.videos.unshift({
+                            id: targetId,
+                            title: title,
+                            desc: desc,
+                            url: videoSourceType === 'url' ? finalUrl : '',
+                            poster: posterData || '',
+                            sourceType: videoSourceType,
+                            folderId: folderId,
+                            views: 0,
+                            createdAt: Date.now()
+                        });
+                        showToast('تمت إضافة المقطع بنجاح');
+                    }
+
+                    saveData();
+                    window.closeModal('videoModal');
+                    render();
+                } catch (err) {
+                    showToast('حدث خطأ أثناء حفظ المقطع');
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            };
+
+            window.confirmDeleteVideo = function (id) {
+                if (!isOwner) return;
+                const v = state.videos.find(function (x) { return x.id === id; });
+                if (!v) return;
+                document.getElementById('confirmMessage').textContent = 'هل أنت متأكد من حذف مقطع "' + v.title + '"؟';
+                document.getElementById('confirmDeleteBtn').onclick = function () {
+                    if (v.sourceType === 'local') {
+                        idbDelete(IDB_VIDEO_STORE, id);
+                        if (localBlobUrls[id]) {
+                            try { URL.revokeObjectURL(localBlobUrls[id]); } catch (e) {}
+                            delete localBlobUrls[id];
+                        }
+                    }
+                    state.videos = state.videos.filter(function (x) { return x.id !== id; });
+                    saveData();
+                    window.closeModal('confirmModal');
+                    showToast('تم حذف المقطع');
+                    render();
+                };
+                document.getElementById('confirmModal').classList.remove('hidden');
+            };
+
+            /* ============================
+               PDF CRUD, Viewer & Views
+            ============================ */
+            window.setPdfSourceType = function (type) {
+                pdfSourceType = type === 'url' ? 'url' : 'local';
+                const tabLocal = document.getElementById('pdfTabLocal');
+                const tabUrl = document.getElementById('pdfTabUrl');
+                const localWrap = document.getElementById('pdfLocalWrap');
+                const urlWrap = document.getElementById('pdfUrlWrap');
+                const activeCls = 'bg-rose-600 text-white border-rose-600';
+                const idleCls = 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700';
+                if (pdfSourceType === 'local') {
+                    tabLocal.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5 ' + activeCls;
+                    tabUrl.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5 ' + idleCls;
+                    localWrap.classList.remove('hidden');
+                    urlWrap.classList.add('hidden');
+                } else {
+                    tabUrl.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5 ' + activeCls;
+                    tabLocal.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5 ' + idleCls;
+                    urlWrap.classList.remove('hidden');
+                    localWrap.classList.add('hidden');
+                }
+            };
+
+            window.incrementPdfViews = function (id) {
+                const p = state.pdfs.find(function (x) { return x.id === id; });
+                if (!p) return;
+                p.views = (Number(p.views) || 0) + 1;
+                saveData();
+                const cardEl = document.getElementById('pdfViewsCard_' + id);
+                if (cardEl) cardEl.textContent = formatViews(p.views);
+                const viewerViews = document.getElementById('pdfViewerViews');
+                if (viewerViews) viewerViews.innerHTML = '<i class="fa-solid fa-eye"></i><span>' + formatViews(p.views) + '</span>';
+            };
+
+            window.openPdfModal = function (editId) {
+                if (!isOwner) return;
+                document.getElementById('editPdfId').value = editId || '';
+                document.getElementById('pdfFileInput').value = '';
+                if (editId) {
+                    const p = state.pdfs.find(function (x) { return x.id === editId; });
+                    if (!p) return;
+                    document.getElementById('pdfModalTitle').innerHTML = '<i class="fa-solid fa-file-pdf text-rose-600"></i><span>تعديل / نقل ملف PDF</span>';
+                    document.getElementById('pdfTitleInput').value = p.title;
+                    document.getElementById('pdfDescInput').value = p.desc || '';
+                    document.getElementById('pdfUrlInput').value = p.sourceType === 'url' ? (p.url || '') : '';
+                    window.setPdfSourceType(p.sourceType);
+                    populateFolderSelectInto('pdfFolderSelect', p.folderId || '');
+                } else {
+                    document.getElementById('pdfModalTitle').innerHTML = '<i class="fa-solid fa-file-pdf text-rose-600"></i><span>إضافة ملف PDF جديد</span>';
+                    document.getElementById('pdfTitleInput').value = '';
+                    document.getElementById('pdfDescInput').value = '';
+                    document.getElementById('pdfUrlInput').value = '';
+                    window.setPdfSourceType('local');
+                    populateFolderSelectInto('pdfFolderSelect', currentFolderId || '');
+                }
+                document.getElementById('pdfModal').classList.remove('hidden');
+                setTimeout(function () { document.getElementById('pdfTitleInput').focus(); }, 60);
+            };
+
+            window.savePdf = async function (e) {
+                e.preventDefault();
+                if (!isOwner) return;
+                const btn = document.getElementById('savePdfBtn');
+                const editId = document.getElementById('editPdfId').value;
+                const title = document.getElementById('pdfTitleInput').value.trim();
+                const desc = document.getElementById('pdfDescInput').value.trim();
+                const folderId = document.getElementById('pdfFolderSelect').value || null;
+                if (!title) return;
+
+                if (btn) btn.disabled = true;
+                try {
+                    const targetId = editId || ('p_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+                    let finalUrl = '';
+                    let fileSize = 0;
+                    let fileName = '';
+                    let hasNewFile = false;
+
+                    if (pdfSourceType === 'url') {
+                        finalUrl = document.getElementById('pdfUrlInput').value.trim();
+                        if (!finalUrl) {
+                            showToast('يرجى إدخال رابط ملف PDF');
+                            if (btn) btn.disabled = false;
+                            return;
+                        }
+                    } else {
+                        const fileInput = document.getElementById('pdfFileInput');
+                        if (fileInput.files && fileInput.files[0]) {
+                            const file = fileInput.files[0];
+                            hasNewFile = true;
+                            fileSize = file.size || 0;
+                            fileName = file.name || (title + '.pdf');
+                            showToast('جاري حفظ ملف PDF...');
+                            const blobUrl = URL.createObjectURL(file);
+                            localPdfUrls[targetId] = blobUrl;
+                            await idbPut(IDB_PDF_STORE, targetId, file);
+                        } else if (editId && localPdfUrls[editId]) {
+                            // Keep existing local file
+                        } else {
+                            showToast('يرجى اختيار ملف PDF من جهازك');
+                            if (btn) btn.disabled = false;
+                            return;
+                        }
+                    }
+
+                    if (editId) {
+                        const p = state.pdfs.find(function (x) { return x.id === editId; });
+                        if (p) {
+                            p.title = title;
+                            p.desc = desc;
+                            p.folderId = folderId;
+                            p.sourceType = pdfSourceType;
+                            if (pdfSourceType === 'url') {
+                                p.url = finalUrl;
+                                p.fileSize = 0;
+                                p.fileName = '';
+                            } else if (hasNewFile) {
+                                p.url = '';
+                                p.fileSize = fileSize;
+                                p.fileName = fileName;
+                            }
+                        }
+                        showToast('تم تحديث ملف PDF بنجاح');
+                    } else {
+                        state.pdfs.unshift({
+                            id: targetId,
+                            title: title,
+                            desc: desc,
+                            url: pdfSourceType === 'url' ? finalUrl : '',
+                            sourceType: pdfSourceType,
+                            fileSize: fileSize,
+                            fileName: fileName,
+                            folderId: folderId,
+                            views: 0,
+                            createdAt: Date.now()
+                        });
+                        showToast('تمت إضافة ملف PDF بنجاح');
+                    }
+
+                    saveData();
+                    window.closeModal('pdfModal');
+                    render();
+                } catch (err) {
+                    showToast('حدث خطأ أثناء حفظ ملف PDF');
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            };
+
+            window.openPdfViewer = function (id) {
+                const p = state.pdfs.find(function (x) { return x.id === id; });
+                if (!p) return;
+                const src = p.sourceType === 'local' ? (localPdfUrls[p.id] || '') : (p.url || '');
+                if (!src) {
+                    showToast('ملف PDF غير متوفر حالياً');
+                    return;
+                }
+                window.incrementPdfViews(id);
+                document.getElementById('pdfViewerTitle').textContent = p.title;
+                document.getElementById('pdfViewerDesc').textContent = p.desc || 'لا يوجد وصف مضاف لهذا الملف.';
+                document.getElementById('pdfViewerViews').innerHTML = '<i class="fa-solid fa-eye"></i><span>' + formatViews(p.views) + '</span>';
+
+                const newTabLink = document.getElementById('pdfViewerNewTab');
+                const dlLink = document.getElementById('pdfViewerDownload');
+                if (newTabLink) newTabLink.href = src;
+                if (dlLink) {
+                    dlLink.href = src;
+                    dlLink.setAttribute('download', p.fileName || (p.title + '.pdf'));
+                }
+
+                const container = document.getElementById('pdfViewerContainer');
+                container.innerHTML = '<iframe class="w-full h-full bg-white" src="' + escapeHtml(src) + '" title="' + escapeHtml(p.title) + '"></iframe>';
+                document.getElementById('pdfViewerModal').classList.remove('hidden');
+            };
+
+            window.closePdfViewer = function () {
+                const container = document.getElementById('pdfViewerContainer');
+                if (container) container.innerHTML = '';
+                window.closeModal('pdfViewerModal');
+            };
+
+            window.confirmDeletePdf = function (id) {
+                if (!isOwner) return;
+                const p = state.pdfs.find(function (x) { return x.id === id; });
+                if (!p) return;
+                document.getElementById('confirmMessage').textContent = 'هل أنت متأكد من حذف ملف PDF "' + p.title + '"؟';
+                document.getElementById('confirmDeleteBtn').onclick = function () {
+                    if (p.sourceType === 'local') {
+                        idbDelete(IDB_PDF_STORE, id);
+                        if (localPdfUrls[id]) {
+                            try { URL.revokeObjectURL(localPdfUrls[id]); } catch (e) {}
+                            delete localPdfUrls[id];
+                        }
+                    }
+                    state.pdfs = state.pdfs.filter(function (x) { return x.id !== id; });
+                    saveData();
+                    window.closeModal('confirmModal');
+                    showToast('تم حذف ملف PDF');
+                    render();
+                };
+                document.getElementById('confirmModal').classList.remove('hidden');
+            };
+
+            /* ============================
+               Main Render Function
+            ============================ */
+            function render() {
+                const adminHeaderControls = document.getElementById('adminHeaderControls');
+                const emptyStateAdminActions = document.getElementById('emptyStateAdminActions');
+                if (adminHeaderControls) adminHeaderControls.classList.toggle('hidden', !isOwner);
+                if (emptyStateAdminActions) emptyStateAdminActions.classList.toggle('hidden', !isOwner);
+
+                const addFolderTxt = document.getElementById('btnAddFolderText');
+                if (addFolderTxt) addFolderTxt.textContent = currentFolderId ? 'قسم فرعي' : 'فولدر جديد';
+
+                // Breadcrumbs
+                const bc = document.getElementById('breadcrumbs');
+                const path = getBreadcrumbPath(currentFolderId);
+                let bcHtml = '<button type="button" onclick="navigateTo(null)" class="flex items-center gap-1.5 hover:text-blue-600 transition ' + (!currentFolderId ? 'text-blue-600' : 'text-slate-500 dark:text-slate-400') + '"><i class="fa-solid fa-house"></i> الرئيسية</button>';
+                path.forEach(function (f, idx) {
+                    const isLast = idx === path.length - 1;
+                    bcHtml += '<i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>';
+                    bcHtml += '<button type="button" onclick="navigateTo(\'' + f.id + '\')" class="hover:text-blue-600 transition ' + (isLast ? 'text-blue-600' : 'text-slate-500 dark:text-slate-400') + '">' + escapeHtml(f.name) + '</button>';
+                });
+                bc.innerHTML = bcHtml;
+
+                // Filter Tab Styles
+                const activeTabCls = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm';
+                const idleTabCls = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400';
+                const tabAll = document.getElementById('tabFilterAll');
+                const tabVids = document.getElementById('tabFilterVideos');
+                const tabPdfs = document.getElementById('tabFilterPdfs');
+                if (tabAll) tabAll.className = contentFilter === 'all' ? activeTabCls : idleTabCls;
+                if (tabVids) tabVids.className = contentFilter === 'videos' ? activeTabCls : idleTabCls;
+                if (tabPdfs) tabPdfs.className = contentFilter === 'pdfs' ? activeTabCls : idleTabCls;
+
+                // Filter Folders, Videos & PDFs
+                let visibleFolders = [];
+                let visibleVideos = [];
+                let visiblePdfs = [];
+
+                if (searchQuery) {
+                    visibleFolders = state.folders.filter(function (f) {
+                        return (f.name || '').toLowerCase().indexOf(searchQuery) !== -1;
+                    });
+                    visibleVideos = state.videos.filter(function (v) {
+                        return (v.title || '').toLowerCase().indexOf(searchQuery) !== -1 ||
+                            (v.desc || '').toLowerCase().indexOf(searchQuery) !== -1;
+                    });
+                    visiblePdfs = state.pdfs.filter(function (p) {
+                        return (p.title || '').toLowerCase().indexOf(searchQuery) !== -1 ||
+                            (p.desc || '').toLowerCase().indexOf(searchQuery) !== -1;
+                    });
+                    document.getElementById('searchNotice').classList.remove('hidden');
+                    document.getElementById('searchNoticeText').textContent = 'نتائج البحث عن "' + searchQuery + '": ' + visibleFolders.length + ' فولدر/قسم، ' + visibleVideos.length + ' مقطع، و ' + visiblePdfs.length + ' ملف PDF.';
+                    document.getElementById('foldersSectionTitle').innerHTML = '<i class="fa-solid fa-magnifying-glass text-blue-600"></i><span>الفولدرات والأقسام المطابقة</span>';
+                } else {
+                    visibleFolders = state.folders.filter(function (f) { return f.parentId === currentFolderId; });
+                    visibleVideos = state.videos.filter(function (v) { return v.folderId === currentFolderId; });
+                    visiblePdfs = state.pdfs.filter(function (p) { return p.folderId === currentFolderId; });
+                    document.getElementById('searchNotice').classList.add('hidden');
+                    document.getElementById('foldersSectionTitle').innerHTML = currentFolderId
+                        ? '<i class="fa-solid fa-folder-tree text-blue-600"></i><span>الأقسام الفرعية</span>'
+                        : '<i class="fa-solid fa-folder-open text-blue-600"></i><span>الفولدرات الرئيسية</span>';
+                }
+
+                // Stats
+                document.getElementById('statsBar').innerHTML =
+                    '<span><i class="fa-solid fa-folder text-blue-500 ml-1"></i> ' + visibleFolders.length + ' ' + (currentFolderId ? 'قسم' : 'فولدر') + '</span>' +
+                    '<span><i class="fa-solid fa-video text-emerald-500 ml-1"></i> ' + visibleVideos.length + ' مقطع</span>' +
+                    '<span><i class="fa-solid fa-file-pdf text-rose-500 ml-1"></i> ' + visiblePdfs.length + ' PDF</span>';
+
+                // Render Folders
+                const foldersSection = document.getElementById('foldersSection');
+                const foldersGrid = document.getElementById('foldersGrid');
+                if (visibleFolders.length === 0) {
+                    foldersSection.classList.add('hidden');
+                } else {
+                    foldersSection.classList.remove('hidden');
+                    foldersGrid.innerHTML = visibleFolders.map(function (f) {
+                        const counts = getFolderCounts(f.id);
+                        return '<div class="card-hover group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between cursor-pointer" onclick="navigateTo(\'' + f.id + '\')">' +
+                            '<div class="flex items-start justify-between gap-3">' +
+                                '<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-white text-lg sm:text-xl shadow-sm shrink-0" style="background-color:' + escapeHtml(f.color || '#2563eb') + '"><i class="fa-solid ' + escapeHtml(f.icon || 'fa-folder') + '"></i></div>' +
+                                (isOwner ? '<div class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition" onclick="event.stopPropagation()">' +
+                                    '<button type="button" onclick="openFolderModal(\'' + f.id + '\')" title="تعديل" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 transition"><i class="fa-solid fa-pen text-xs"></i></button>' +
+                                    '<button type="button" onclick="confirmDeleteFolder(\'' + f.id + '\')" title="حذف" class="w-8 h-8 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/50 text-slate-500 hover:text-red-600 transition"><i class="fa-solid fa-trash text-xs"></i></button>' +
+                                '</div>' : '') +
+                            '</div>' +
+                            '<div class="mt-3.5">' +
+                                '<h3 class="font-bold text-slate-800 dark:text-slate-100 text-base truncate">' + escapeHtml(f.name) + '</h3>' +
+                                '<div class="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 mt-1.5">' +
+                                    '<span><i class="fa-regular fa-folder ml-1"></i>' + counts.subCount + ' قسم</span>' +
+                                    '<span><i class="fa-regular fa-circle-play ml-1"></i>' + counts.vidCount + ' مقطع</span>' +
+                                    '<span><i class="fa-regular fa-file-pdf ml-1 text-rose-500"></i>' + counts.pdfCount + ' PDF</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>';
+                    }).join('');
+                }
+
+                // Render Videos
+                const showVideos = contentFilter === 'all' || contentFilter === 'videos';
+                const videosSection = document.getElementById('videosSection');
+                const videosGrid = document.getElementById('videosGrid');
+                if (!showVideos || visibleVideos.length === 0) {
+                    videosSection.classList.add('hidden');
+                } else {
+                    videosSection.classList.remove('hidden');
+                    videosGrid.innerHTML = visibleVideos.map(function (v) {
+                        const ytId = v.sourceType === 'url' ? getYouTubeId(v.url) : null;
+                        const folderObj = state.folders.find(function (f) { return f.id === v.folderId; });
+                        const folderName = folderObj ? folderObj.name : 'الرئيسية';
+                        const folderColor = folderObj ? folderObj.color : '#475569';
+                        const publishDate = formatDate(v.createdAt);
+                        const viewsCount = Number(v.views) || 0;
+                        let badgeHtml = '';
+                        if (v.sourceType === 'local') {
+                            badgeHtml = '<span class="bg-amber-500/95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow flex items-center gap-1"><i class="fa-solid fa-hard-drive"></i> ملف محلي</span>';
+                        } else if (ytId) {
+                            badgeHtml = '<span class="bg-red-600/95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow flex items-center gap-1"><i class="fa-brands fa-youtube"></i> يوتيوب</span>';
+                        } else {
+                            badgeHtml = '<span class="bg-blue-600/95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow flex items-center gap-1"><i class="fa-solid fa-link"></i> رابط مباشر</span>';
+                        }
+
+                        let mediaHtml = '';
+                        if (ytId) {
+                            mediaHtml =
+                                '<div id="ytWrap_' + v.id + '" class="relative aspect-video bg-slate-900 cursor-pointer group overflow-hidden" onclick="playYouTubeInline(\'' + v.id + '\')">' +
+                                    '<img src="https://img.youtube.com/vi/' + ytId + '/hqdefault.jpg" alt="' + escapeHtml(v.title) + '" class="w-full h-full object-cover transition duration-300 group-hover:scale-105">' +
+                                    '<div class="absolute inset-0 bg-black/20 group-hover:bg-black/35 transition flex items-center justify-center">' +
+                                        '<div class="w-14 h-14 rounded-full bg-red-600/95 hover:bg-red-500 text-white flex items-center justify-center shadow-2xl ring-4 ring-white/40 group-hover:scale-110 transition">' +
+                                            '<i class="fa-solid fa-play text-xl mr-[-2px]"></i>' +
+                                        '</div>' +
+                                    '</div>' +
+                                    '<div class="absolute top-2.5 right-2.5 pointer-events-none">' + badgeHtml + '</div>' +
+                                '</div>';
+                        } else if (v.sourceType === 'local') {
+                            const localSrc = localBlobUrls[v.id] || '';
+                            const posterAttr = v.poster ? ' poster="' + escapeHtml(v.poster) + '"' : '';
+                            if (localSrc) {
+                                mediaHtml =
+                                    '<div class="relative aspect-video bg-black overflow-hidden">' +
+                                        '<video class="w-full h-full object-cover bg-black" controls playsinline preload="metadata" onplay="if(!this.dataset.counted){this.dataset.counted=\'1\';incrementVideoViews(\'' + v.id + '\');}"' + posterAttr + ' src="' + escapeHtml(appendMediaFragment(localSrc)) + '"></video>' +
+                                        '<div class="absolute top-2.5 right-2.5 pointer-events-none">' + badgeHtml + '</div>' +
+                                    '</div>';
+                            } else if (v.poster) {
+                                mediaHtml =
+                                    '<div class="relative aspect-video bg-slate-900 overflow-hidden' + (isOwner ? ' cursor-pointer' : '') + '"' + (isOwner ? ' onclick="openVideoModal(\'' + v.id + '\')"' : '') + '>' +
+                                        '<img src="' + escapeHtml(v.poster) + '" alt="' + escapeHtml(v.title) + '" class="w-full h-full object-cover">' +
+                                        '<div class="absolute top-2.5 right-2.5 pointer-events-none">' + badgeHtml + '</div>' +
+                                        '<div class="absolute bottom-2.5 left-2.5 right-2.5 bg-black/70 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg text-center">' + (isOwner ? 'اضغط لإعادة ربط الملف المحلي' : 'الملف المحلي غير متوفر حالياً') + '</div>' +
+                                    '</div>';
+                            } else {
+                                mediaHtml =
+                                    '<div class="relative aspect-video bg-slate-900 flex flex-col items-center justify-center text-white/80 gap-2 p-4 text-center' + (isOwner ? ' cursor-pointer' : '') + '"' + (isOwner ? ' onclick="openVideoModal(\'' + v.id + '\')"' : '') + '>' +
+                                        '<i class="fa-solid fa-file-video text-3xl text-amber-400"></i>' +
+                                        '<span class="text-xs font-semibold">' + (isOwner ? 'اضغط لتعديل وإعادة اختيار الملف المحلي' : 'الملف المحلي غير متوفر حالياً') + '</span>' +
+                                        '<div class="absolute top-2.5 right-2.5 pointer-events-none">' + badgeHtml + '</div>' +
+                                    '</div>';
+                            }
+                        } else {
+                            mediaHtml =
+                                '<div class="relative aspect-video bg-black overflow-hidden">' +
+                                    '<video class="w-full h-full object-cover bg-black" controls playsinline preload="metadata" onplay="if(!this.dataset.counted){this.dataset.counted=\'1\';incrementVideoViews(\'' + v.id + '\');}" src="' + escapeHtml(appendMediaFragment(v.url)) + '"></video>' +
+                                    '<div class="absolute top-2.5 right-2.5 pointer-events-none">' + badgeHtml + '</div>' +
+                                '</div>';
+                        }
+
+                        return '<article class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg flex flex-col">' +
+                            mediaHtml +
+                            '<div class="p-4 flex-1 flex flex-col justify-between">' +
+                                '<div>' +
+                                    '<div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">' +
+                                        '<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg text-white flex items-center gap-1.5 max-w-[60%] truncate" style="background-color:' + escapeHtml(folderColor) + '">' +
+                                            '<i class="fa-solid fa-folder text-[10px]"></i> <span class="truncate">' + escapeHtml(folderName) + '</span>' +
+                                        '</span>' +
+                                        '<div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0">' +
+                                            '<span class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-lg">' +
+                                                '<i class="fa-solid fa-eye text-[10px]"></i> <span id="viewsCard_' + v.id + '">' + formatViews(viewsCount) + '</span>' +
+                                            '</span>' +
+                                            '<span class="flex items-center gap-1">' +
+                                                '<i class="fa-regular fa-calendar"></i> ' + publishDate +
+                                            '</span>' +
+                                        '</div>' +
+                                    '</div>' +
+                                    '<h3 class="font-extrabold text-slate-900 dark:text-white text-base sm:text-lg leading-snug mb-1.5">' + escapeHtml(v.title) + '</h3>' +
+                                    '<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">' + escapeHtml(v.desc || 'لا يوجد وصف مضاف لهذا المقطع.') + '</p>' +
+                                '</div>' +
+                                '<div class="flex items-center justify-between gap-2 pt-3.5 mt-3.5 border-t border-slate-100 dark:border-slate-800">' +
+                                    '<button type="button" onclick="playVideoCinema(\'' + v.id + '\')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap">' +
+                                        '<i class="fa-solid fa-expand"></i> عرض سينمائي واسع' +
+                                    '</button>' +
+                                    (isOwner ? '<div class="flex items-center gap-1.5 shrink-0">' +
+                                        '<button type="button" onclick="openVideoModal(\'' + v.id + '\')" title="تعديل / نقل" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-slate-600 dark:text-slate-300 hover:text-blue-600 transition flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button>' +
+                                        '<button type="button" onclick="confirmDeleteVideo(\'' + v.id + '\')" title="حذف" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/50 text-slate-600 dark:text-slate-300 hover:text-red-600 transition flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>' +
+                                    '</div>' : '') +
+                                '</div>' +
+                            '</div>' +
+                        '</article>';
+                    }).join('');
+                }
+
+                // Render PDFs
+                const showPdfs = contentFilter === 'all' || contentFilter === 'pdfs';
+                const pdfsSection = document.getElementById('pdfsSection');
+                const pdfsGrid = document.getElementById('pdfsGrid');
+                if (!showPdfs || visiblePdfs.length === 0) {
+                    pdfsSection.classList.add('hidden');
+                } else {
+                    pdfsSection.classList.remove('hidden');
+                    pdfsGrid.innerHTML = visiblePdfs.map(function (p) {
+                        const folderObj = state.folders.find(function (f) { return f.id === p.folderId; });
+                        const folderName = folderObj ? folderObj.name : 'الرئيسية';
+                        const folderColor = folderObj ? folderObj.color : '#475569';
+                        const publishDate = formatDate(p.createdAt);
+                        const viewsCount = Number(p.views) || 0;
+                        const sizeStr = formatFileSize(p.fileSize);
+                        const src = p.sourceType === 'local' ? (localPdfUrls[p.id] || '') : (p.url || '');
+                        const badgeHtml = p.sourceType === 'local'
+                            ? '<span class="bg-rose-600/95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow flex items-center gap-1"><i class="fa-solid fa-hard-drive"></i> ملف محلي</span>'
+                            : '<span class="bg-indigo-600/95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow flex items-center gap-1"><i class="fa-solid fa-link"></i> رابط خارجي</span>';
+
+                        return '<article class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-lg flex flex-col">' +
+                            '<div class="relative bg-gradient-to-br from-rose-500 to-rose-700 p-5 flex items-center gap-4 text-white cursor-pointer" onclick="openPdfViewer(\'' + p.id + '\')">' +
+                                '<div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl shrink-0 shadow-inner">' +
+                                    '<i class="fa-solid fa-file-pdf"></i>' +
+                                '</div>' +
+                                '<div class="min-w-0 flex-1">' +
+                                    '<div class="flex items-center flex-wrap gap-2 mb-1">' + badgeHtml + (sizeStr ? '<span class="text-[11px] font-bold bg-black/20 px-2 py-0.5 rounded-lg">' + sizeStr + '</span>' : '') + '</div>' +
+                                    '<h3 class="font-extrabold text-base sm:text-lg leading-snug truncate">' + escapeHtml(p.title) + '</h3>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="p-4 flex-1 flex flex-col justify-between">' +
+                                '<div>' +
+                                    '<div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">' +
+                                        '<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg text-white flex items-center gap-1.5 max-w-[60%] truncate" style="background-color:' + escapeHtml(folderColor) + '">' +
+                                            '<i class="fa-solid fa-folder text-[10px]"></i> <span class="truncate">' + escapeHtml(folderName) + '</span>' +
+                                        '</span>' +
+                                        '<div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0">' +
+                                            '<span class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-lg">' +
+                                                '<i class="fa-solid fa-eye text-[10px]"></i> <span id="pdfViewsCard_' + p.id + '">' + formatViews(viewsCount) + '</span>' +
+                                            '</span>' +
+                                            '<span class="flex items-center gap-1">' +
+                                                '<i class="fa-regular fa-calendar"></i> ' + publishDate +
+                                            '</span>' +
+                                        '</div>' +
+                                    '</div>' +
+                                    '<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">' + escapeHtml(p.desc || 'لا يوجد وصف مضاف لهذا الملف.') + '</p>' +
+                                '</div>' +
+                                '<div class="flex items-center justify-between gap-2 pt-3.5 mt-3.5 border-t border-slate-100 dark:border-slate-800">' +
+                                    '<div class="flex items-center gap-2">' +
+                                        '<button type="button" onclick="openPdfViewer(\'' + p.id + '\')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap">' +
+                                            '<i class="fa-solid fa-eye"></i> معاينة' +
+                                        '</button>' +
+                                        (src ? '<a href="' + escapeHtml(src) + '" download="' + escapeHtml(p.fileName || (p.title + '.pdf')) + '" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap">' +
+                                            '<i class="fa-solid fa-download"></i> تحميل' +
+                                        '</a>' : '') +
+                                    '</div>' +
+                                    (isOwner ? '<div class="flex items-center gap-1.5 shrink-0">' +
+                                        '<button type="button" onclick="openPdfModal(\'' + p.id + '\')" title="تعديل / نقل" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-slate-600 dark:text-slate-300 hover:text-blue-600 transition flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button>' +
+                                        '<button type="button" onclick="confirmDeletePdf(\'' + p.id + '\')" title="حذف" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/50 text-slate-600 dark:text-slate-300 hover:text-red-600 transition flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>' +
+                                    '</div>' : '') +
+                                '</div>' +
+                            '</div>' +
+                        '</article>';
+                    }).join('');
+                }
+
+                // Empty State
+                const emptyState = document.getElementById('emptyState');
+                const anyVisibleItems = (showVideos && visibleVideos.length > 0) || (showPdfs && visiblePdfs.length > 0) || visibleFolders.length > 0;
+                if (!anyVisibleItems) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                }
+            }
+
+            // Close modals on Escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    window.closePlayer();
+                    window.closePdfViewer();
+                    ['folderModal', 'videoModal', 'pdfModal', 'confirmModal', 'adminPinModal', 'changePinModal'].forEach(window.closeModal);
+                }
+            });
+
+            /* ============================
+               Boot Application
+            ============================ */
+            initTheme();
+            loadData();
+            render();
+            hydrateLocalAssets();
+        })();
+    </script>
+</body>
+</html>
